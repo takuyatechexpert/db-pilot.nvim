@@ -15,16 +15,16 @@ M.config = {
 
 function M.setup(opts)
   M.config = vim.tbl_deep_extend("force", M.config, opts or {})
-  require("nvim-claude-query.db").set_config(M.config)
-  require("nvim-claude-query.highlight").setup()
+  require("db-pilot.db").set_config(M.config)
+  require("db-pilot.highlight").setup()
 end
 
 function M.open()
-  require("nvim-claude-query.ui.layout").open(M.config)
+  require("db-pilot.ui.layout").open(M.config)
 end
 
 function M.close()
-  require("nvim-claude-query.ui.layout").close()
+  require("db-pilot.ui.layout").close()
 end
 
 return M

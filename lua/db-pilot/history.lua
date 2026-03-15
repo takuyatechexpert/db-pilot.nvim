@@ -1,6 +1,6 @@
 local M = {}
 
-local history_dir = vim.fn.stdpath("data") .. "/nvim-claude-query"
+local history_dir = vim.fn.stdpath("data") .. "/db-pilot"
 local history_file = history_dir .. "/history.ndjson"
 
 local function ensure_dir()
@@ -52,13 +52,13 @@ end
 function M.show_picker(layout_state)
   local ok_fzf, fzf = pcall(require, "fzf-lua")
   if not ok_fzf then
-    vim.notify("[nvim-claude-query] fzf-lua が必要です", vim.log.levels.WARN)
+    vim.notify("[db-pilot] fzf-lua が必要です", vim.log.levels.WARN)
     return
   end
 
   local entries = M.load(200)
   if #entries == 0 then
-    vim.notify("[nvim-claude-query] 履歴がありません", vim.log.levels.INFO)
+    vim.notify("[db-pilot] 履歴がありません", vim.log.levels.INFO)
     return
   end
 

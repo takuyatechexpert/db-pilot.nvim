@@ -36,7 +36,7 @@ function M:resolve_password()
   -- "prompt" → 起動時にユーザー入力
   if pw == "prompt" then
     if not self._prompted_password then
-      self._prompted_password = vim.fn.inputsecret("[nvim-claude-query] Password for " .. (self.config.name or "db") .. ": ")
+      self._prompted_password = vim.fn.inputsecret("[db-pilot] Password for " .. (self.config.name or "db") .. ": ")
     end
     return self._prompted_password
   end
@@ -141,7 +141,7 @@ function M:get_tables(callback)
   local query = "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name;"
   self:execute(query, function(result, err)
     if err or not result then
-      vim.notify("[nvim-claude-query] get_tables error: " .. tostring(err), vim.log.levels.ERROR)
+      vim.notify("[db-pilot] get_tables error: " .. tostring(err), vim.log.levels.ERROR)
       callback({})
       return
     end

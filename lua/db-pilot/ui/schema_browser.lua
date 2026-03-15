@@ -17,7 +17,7 @@ function M.setup(layout_state, config)
 
   vim.bo[buf].modifiable = false
   vim.bo[buf].buftype = "nofile"
-  vim.bo[buf].filetype = "nvim-claude-query-schema"
+  vim.bo[buf].filetype = "db-pilot-schema"
   vim.bo[buf].swapfile = false
 
   vim.wo[win].number = false
@@ -31,9 +31,9 @@ function M.setup(layout_state, config)
   vim.keymap.set("n", "<CR>", M.toggle_table, opts)
   vim.keymap.set("n", "yy", M.yank_table_name, opts)
   vim.keymap.set("n", "<C-c>", M.switch_connection, opts)
-  vim.keymap.set("n", "q", function() require("nvim-claude-query.ui.layout").close() end, opts)
-  vim.keymap.set("n", "<Tab>", function() require("nvim-claude-query.ui.layout").next_panel() end, opts)
-  vim.keymap.set("n", "?", function() require("nvim-claude-query.ui.help").show() end, opts)
+  vim.keymap.set("n", "q", function() require("db-pilot.ui.layout").close() end, opts)
+  vim.keymap.set("n", "<Tab>", function() require("db-pilot.ui.layout").next_panel() end, opts)
+  vim.keymap.set("n", "?", function() require("db-pilot.ui.help").show() end, opts)
 
   M.render()
 
@@ -51,7 +51,7 @@ function M.render()
   table.insert(lines, " Schema Browser")
   table.insert(lines, " " .. string.rep("─", 26))
   local conn_name  = schema_data.current_connection or "No connection"
-  local conn_info  = require("nvim-claude-query.connections").get(conn_name)
+  local conn_info  = require("db-pilot.connections").get(conn_name)
   local ro_badge   = (conn_info and conn_info.readonly) and " [RO]" or ""
   local label      = conn_info and conn_info.label
   local lbl_badge  = label and (" [" .. label:upper() .. "]") or ""
@@ -83,11 +83,11 @@ function M.render()
   vim.bo[buf].modifiable = false
 
   -- Apply highlights
-  local hl = require("nvim-claude-query.highlight")
+  local hl = require("db-pilot.highlight")
   local ns = hl.get_ns()
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
   local conn_name2 = schema_data.current_connection
-  local conn_info2 = conn_name2 and require("nvim-claude-query.connections").get(conn_name2)
+  local conn_info2 = conn_name2 and require("db-pilot.connections").get(conn_name2)
   local conn_hl    = hl.label_hl(conn_info2 and conn_info2.label)
 
   for i, line in ipairs(lines) do
@@ -95,20 +95,20 @@ function M.render()
     if line:match("^ Schema Browser") then
       hl.apply(buf, ns, conn_hl, ln, 0, -1)
     elseif line:match("^ Tables") then
-      hl.apply(buf, ns, "NvimClaudeQueryHeader", ln, 0, -1)
+      hl.apply(buf, ns, "DbPilotHeader", ln, 0, -1)
     elseif line:match("%] ") and i == 3 then
       hl.apply(buf, ns, conn_hl, ln, 0, -1)
     elseif line:match("  [▶▼]") then
-      hl.apply(buf, ns, "NvimClaudeQueryTable", ln, 0, -1)
+      hl.apply(buf, ns, "DbPilotTable", ln, 0, -1)
     elseif line:match("^    ") and not line:match("^ Tables") then
-      hl.apply(buf, ns, "NvimClaudeQueryColumn", ln, 0, -1)
+      hl.apply(buf, ns, "DbPilotColumn", ln, 0, -1)
     end
   end
 end
 
 function M.load_schema(connection_name)
   schema_data.current_connection = connection_name
-  local db = require("nvim-claude-query.db")
+  local db = require("db-pilot.db")
   db.get_tables(connection_name, function(tables)
     schema_data.tables = tables
     M.render()
@@ -130,7 +130,7 @@ function M.toggle_table()
           tbl.expanded = true
           M.render()
         else
-          local db = require("nvim-claude-query.db")
+          local db = require("db-pilot.db")
           db.get_columns(schema_data.current_connection, tbl.name, function(columns)
             tbl.columns = columns
             tbl.expanded = true
@@ -150,14 +150,14 @@ function M.yank_table_name()
   if name then
     vim.fn.setreg('"', name)
     vim.fn.setreg("+", name)
-    vim.notify("[nvim-claude-query] Yanked: " .. name)
+    vim.notify("[db-pilot] Yanked: " .. name)
   end
 end
 
 function M.switch_connection()
-  local conns = require("nvim-claude-query.connections").load()
+  local conns = require("db-pilot.connections").load()
   if #conns == 0 then
-    vim.notify("[nvim-claude-query] ~/.config/nvim-claude-query/connections.yml に接続が設定されていません", vim.log.levels.WARN)
+    vim.notify("[db-pilot] ~/.config/db-pilot/connections.yml に接続が設定されていません", vim.log.levels.WARN)
     return
   end
 
@@ -180,11 +180,11 @@ function M.switch_connection()
                  or selected_label:match("^..(.-)  ")
     if name then
       -- アダプターキャッシュをリセットして再接続
-      require("nvim-claude-query.db").set_config(current_config)
+      require("db-pilot.db").set_config(current_config)
       -- スキーマをリロード
       schema_data.tables = {}
       M.load_schema(name)
-      vim.notify("[nvim-claude-query] 接続切り替え: " .. name, vim.log.levels.INFO)
+      vim.notify("[db-pilot] 接続切り替え: " .. name, vim.log.levels.INFO)
     end
   end
 
@@ -201,7 +201,7 @@ end
 
 -- 起動時に接続先を選択するフロー（auto_connect = false のときに layout.lua から呼ばれる）
 function M.prompt_connection(config)
-  local conns = require("nvim-claude-query.connections").load()
+  local conns = require("db-pilot.connections").load()
   if #conns == 0 then return end  -- 接続なしはそのまま起動
 
   local items = {}
@@ -220,7 +220,7 @@ function M.prompt_connection(config)
                  or selected_label:match("^(.-)  ")
     if name then
       config.default_connection = name
-      require("nvim-claude-query.db").set_config(config)
+      require("db-pilot.db").set_config(config)
       schema_data.tables = {}
       M.load_schema(name)
     end

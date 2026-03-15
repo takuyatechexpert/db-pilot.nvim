@@ -1,6 +1,6 @@
 local M = {}
 
-local connections_file = vim.fn.expand("~/.config/nvim-claude-query/connections.yml")
+local connections_file = vim.fn.expand("~/.config/db-pilot/connections.yml")
 
 -- 簡易 YAML パーサー（フラットなリスト形式のみ対応）
 local function parse_yaml(filepath)

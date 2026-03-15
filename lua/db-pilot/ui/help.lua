@@ -1,7 +1,7 @@
 local M = {}
 
 local HELP_LINES = {
-  " nvim-claude-query  キーバインド一覧",
+  " db-pilot  キーバインド一覧",
   " " .. ("─"):rep(44),
   "",
   " [共通]",
@@ -53,20 +53,20 @@ function M.show()
   vim.wo[win].cursorline = true
 
   -- ハイライト
-  local hl = require("nvim-claude-query.highlight")
+  local hl = require("db-pilot.highlight")
   local ns = hl.get_ns()
-  hl.apply(buf, ns, "NvimClaudeQueryHeader", 0, 0, -1)
-  hl.apply(buf, ns, "NvimClaudeQuerySeparator", 1, 0, -1)
+  hl.apply(buf, ns, "DbPilotHeader", 0, 0, -1)
+  hl.apply(buf, ns, "DbPilotSeparator", 1, 0, -1)
   for i, line in ipairs(HELP_LINES) do
     local ln = i - 1
     if line:match("^ %[") then
-      hl.apply(buf, ns, "NvimClaudeQueryTable", ln, 0, -1)
+      hl.apply(buf, ns, "DbPilotTable", ln, 0, -1)
     elseif line:match("^   %S") then
       -- キー部分（先頭〜スペース）を Arrow 色に
       local key_end = line:find("%s%s")
       if key_end then
-        hl.apply(buf, ns, "NvimClaudeQueryArrow",  ln, 3, 3 + key_end - 2)
-        hl.apply(buf, ns, "NvimClaudeQueryInfo",   ln, 3 + key_end - 1, -1)
+        hl.apply(buf, ns, "DbPilotArrow",  ln, 3, 3 + key_end - 2)
+        hl.apply(buf, ns, "DbPilotInfo",   ln, 3 + key_end - 1, -1)
       end
     end
   end

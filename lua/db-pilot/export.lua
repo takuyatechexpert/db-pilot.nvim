@@ -68,7 +68,7 @@ end
 function M.prompt_export(layout_state)
   local result = layout_state.last_result
   if not result or not result.rows or #result.rows == 0 then
-    vim.notify("[nvim-claude-query] エクスポートする結果がありません", vim.log.levels.WARN)
+    vim.notify("[db-pilot] エクスポートする結果がありません", vim.log.levels.WARN)
     return
   end
 
@@ -92,11 +92,11 @@ function M.prompt_export(layout_state)
       local ok, err = M.write_file(filepath, content)
       if ok then
         vim.notify(
-          string.format("[nvim-claude-query] %s に保存しました (%d rows)", vim.fn.expand(filepath), #result.rows),
+          string.format("[db-pilot] %s に保存しました (%d rows)", vim.fn.expand(filepath), #result.rows),
           vim.log.levels.INFO
         )
       else
-        vim.notify("[nvim-claude-query] 保存失敗: " .. tostring(err), vim.log.levels.ERROR)
+        vim.notify("[db-pilot] 保存失敗: " .. tostring(err), vim.log.levels.ERROR)
       end
     end)
   end)

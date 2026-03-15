@@ -9,7 +9,7 @@ function M.setup(layout_state, config)
   vim.bo[buf].autoread = true
 
   -- Claude Code がセッションファイルを編集したとき自動リロード
-  local aug = vim.api.nvim_create_augroup("NvimClaudeQueryAutoRead_" .. buf, { clear = true })
+  local aug = vim.api.nvim_create_augroup("DbPilotAutoRead_" .. buf, { clear = true })
   vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold" }, {
     buffer = buf,
     group  = aug,
@@ -25,12 +25,12 @@ function M.setup(layout_state, config)
   local opts = { noremap = true, silent = true, buffer = buf }
   vim.keymap.set("n", "<Space><CR>", function() M.run_query(layout_state, config) end, opts)
   vim.keymap.set("n", "<leader>qr", function() M.run_query(layout_state, config) end, opts)
-  vim.keymap.set("n", "<leader>qh", function() require("nvim-claude-query.history").show_picker(layout_state) end, opts)
-  vim.keymap.set("n", "<C-q>", function() require("nvim-claude-query.ui.layout").close() end, opts)
-  vim.keymap.set("n", "<Tab>", function() require("nvim-claude-query.ui.layout").next_panel() end, opts)
-  vim.keymap.set("n", "<leader>qc", function() require("nvim-claude-query.claude").toggle(layout_state, config) end, opts)
-  vim.keymap.set("n", "<leader>qx", function() require("nvim-claude-query.export").prompt_export(layout_state) end, opts)
-  vim.keymap.set("n", "?", function() require("nvim-claude-query.ui.help").show() end, opts)
+  vim.keymap.set("n", "<leader>qh", function() require("db-pilot.history").show_picker(layout_state) end, opts)
+  vim.keymap.set("n", "<C-q>", function() require("db-pilot.ui.layout").close() end, opts)
+  vim.keymap.set("n", "<Tab>", function() require("db-pilot.ui.layout").next_panel() end, opts)
+  vim.keymap.set("n", "<leader>qc", function() require("db-pilot.claude").toggle(layout_state, config) end, opts)
+  vim.keymap.set("n", "<leader>qx", function() require("db-pilot.export").prompt_export(layout_state) end, opts)
+  vim.keymap.set("n", "?", function() require("db-pilot.ui.help").show() end, opts)
 end
 
 -- バッファ全体からコメントを除いたクエリを返す（Claude 連携用）
@@ -120,7 +120,7 @@ function M.run_query(layout_state, config)
   local cursor = vim.api.nvim_win_get_cursor(layout_state.editor_win)
   local query = M.get_query_at_cursor(layout_state.editor_buf, cursor[1])
   if query == "" then
-    vim.notify("[nvim-claude-query] No query to run", vim.log.levels.WARN)
+    vim.notify("[db-pilot] No query to run", vim.log.levels.WARN)
     return
   end
 
@@ -131,21 +131,21 @@ function M.run_query(layout_state, config)
   layout_state.auto_limit_applied = auto_limited
   layout_state.auto_limit_value   = default_limit
 
-  local db = require("nvim-claude-query.db")
+  local db = require("db-pilot.db")
   local conn = config.default_connection
   if not conn then
-    require("nvim-claude-query.ui.results").show_error(layout_state, "No connection configured.\nCall setup() with connections config.")
+    require("db-pilot.ui.results").show_error(layout_state, "No connection configured.\nCall setup() with connections config.")
     return
   end
 
   -- readonly 接続への書き込みクエリをブロック
-  local conn_config = require("nvim-claude-query.connections").get(conn)
+  local conn_config = require("db-pilot.connections").get(conn)
   if conn_config and conn_config.readonly and is_write_query(query) then
-    require("nvim-claude-query.ui.results").show_readonly_error(layout_state, conn)
+    require("db-pilot.ui.results").show_readonly_error(layout_state, conn)
     return
   end
 
-  require("nvim-claude-query.ui.results").show_loading(layout_state)
+  require("db-pilot.ui.results").show_loading(layout_state)
 
   local start_time = vim.uv and vim.uv.now() or vim.loop.now()
 
@@ -154,14 +154,14 @@ function M.run_query(layout_state, config)
     if err then
       layout_state.last_error = err
       layout_state.last_query = query
-      require("nvim-claude-query.ui.results").show_error(layout_state, err)
+      require("db-pilot.ui.results").show_error(layout_state, err)
     else
       layout_state.last_error  = nil
       layout_state.last_query  = query
       layout_state.last_result = result
-      require("nvim-claude-query.ui.results").show_results(layout_state, result, elapsed)
+      require("db-pilot.ui.results").show_results(layout_state, result, elapsed)
       -- 実行成功時に履歴保存
-      require("nvim-claude-query.history").save(query, conn, result and #result.rows or 0, elapsed)
+      require("db-pilot.history").save(query, conn, result and #result.rows or 0, elapsed)
     end
   end)
 end

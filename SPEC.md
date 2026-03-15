@@ -1,4 +1,4 @@
-# nvim-claude-query 仕様書
+# db-pilot 仕様書
 
 ## 概要
 
@@ -11,7 +11,7 @@ PostgreSQL をメインターゲットとし、Claude Code による AI クエ�
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ nvim-claude-query  [DB: mydb@localhost]           [?]Help [q]Quit │
+│ db-pilot  [DB: mydb@localhost]           [?]Help [q]Quit │
 ├──────────────────┬───────────────────────────────────────────────┤
 │ Schema Browser   │ Query Editor                     [r]Run [c]AI │
 │ [Tab: switch]    │                                               │
@@ -67,7 +67,7 @@ Claude Code パネル（`<leader>ac` でトグル、右側スプリット）:
 
 | キー | 動作 |
 |---|---|
-| `<leader>qs` | nvim-claude-query を開く |
+| `<leader>qs` | db-pilot を開く |
 
 ### プラグイン内（共通）
 
@@ -117,10 +117,10 @@ Claude Code パネル（`<leader>ac` でトグル、右側スプリット）:
 
 ### 接続情報ファイル（単一管理）
 
-接続情報はすべて `~/.config/nvim-claude-query/connections.yml` で YAML 形式で管理する。
+接続情報はすべて `~/.config/db-pilot/connections.yml` で YAML 形式で管理する。
 `plugins.lua` に接続情報を書く必要はない。
 
-**ファイルのパーミッション:** `chmod 600 ~/.config/nvim-claude-query/connections.yml`
+**ファイルのパーミッション:** `chmod 600 ~/.config/db-pilot/connections.yml`
 
 #### ローカル接続
 
@@ -201,7 +201,7 @@ Claude Code パネル（`<leader>ac` でトグル、右側スプリット）:
 ### `plugins.lua` の設定（最小限）
 
 ```lua
-require("nvim-claude-query").setup({
+require("db-pilot").setup({
   default_connection = "local ddp",   -- 起動時のデフォルト接続名
 })
 ```
@@ -238,7 +238,7 @@ require("nvim-claude-query").setup({
 既存の `claudecode.nvim`（`coder/claudecode.nvim`）を活用し、以下の方法で連携する。
 
 ```
-nvim-claude-query
+db-pilot
     ↓ ClaudeCodeAdd / ClaudeCodeSend
 claudecode.nvim
     ↓ LSP / IPC
@@ -284,10 +284,10 @@ claude CLI
 ## ディレクトリ構成
 
 ```
-packages/neovim/nvim-claude-query/
+packages/neovim/db-pilot/
 ├── SPEC.md                         ← 本仕様書
 ├── lua/
-│   └── nvim-claude-query/
+│   └── db-pilot/
 │       ├── init.lua                ← setup() エントリポイント
 │       ├── connections.lua         ← 接続設定ローダー（connections.yml）
 │       ├── highlight.lua           ← ハイライトグループ定義
@@ -306,7 +306,7 @@ packages/neovim/nvim-claude-query/
 │       └── claude/
 │           └── init.lua            ← claudecode.nvim 連携
 └── plugin/
-    └── nvim-claude-query.lua       ← 自動ロード
+    └── db-pilot.lua       ← 自動ロード
 ```
 
 ---
@@ -399,7 +399,7 @@ Claude が session.sql を直接編集
 ## クエリ保存・履歴仕様（Phase 3 実装予定）
 
 ### 保存先
-`~/.local/share/nvim/nvim-claude-query/history.ndjson`
+`~/.local/share/nvim/db-pilot/history.ndjson`
 1行1クエリの NDJSON 形式で追記保存。
 
 ### 保存タイミング
@@ -556,7 +556,7 @@ default_limit = 100  -- setup() で上書き可能
 ### 設定例
 
 ```lua
-require("nvim-claude-query").setup({
+require("db-pilot").setup({
   default_connection = "local ddp",
   default_limit = 100,  -- 0 で無効化
 })
@@ -598,7 +598,7 @@ connections.yml に1件以上 → fzf-lua / vim.ui.select で接続先を選択�
 ### setup() オプション追加
 
 ```lua
-require("nvim-claude-query").setup({
+require("db-pilot").setup({
   default_connection = "local ddp",  -- 選択フローのデフォルトハイライト用（自動接続はしない）
   auto_connect = false,              -- デフォルト false = 起動時に毎回接続選択フローを表示
                                      -- true にすると default_connection に自動接続

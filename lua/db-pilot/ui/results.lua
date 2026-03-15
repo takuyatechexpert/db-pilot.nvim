@@ -6,7 +6,7 @@ function M.setup(layout_state, config)
 
   vim.bo[buf].modifiable = false
   vim.bo[buf].buftype = "nofile"
-  vim.bo[buf].filetype = "nvim-claude-query-results"
+  vim.bo[buf].filetype = "db-pilot-results"
   vim.bo[buf].swapfile = false
 
   vim.wo[win].number = false
@@ -15,10 +15,10 @@ function M.setup(layout_state, config)
   vim.wo[win].signcolumn = "no"
 
   local opts = { noremap = true, silent = true, buffer = buf }
-  vim.keymap.set("n", "q", function() require("nvim-claude-query.ui.layout").close() end, opts)
-  vim.keymap.set("n", "<Tab>", function() require("nvim-claude-query.ui.layout").next_panel() end, opts)
-  vim.keymap.set("n", "<leader>qx", function() require("nvim-claude-query.export").prompt_export(layout_state) end, opts)
-  vim.keymap.set("n", "?", function() require("nvim-claude-query.ui.help").show() end, opts)
+  vim.keymap.set("n", "q", function() require("db-pilot.ui.layout").close() end, opts)
+  vim.keymap.set("n", "<Tab>", function() require("db-pilot.ui.layout").next_panel() end, opts)
+  vim.keymap.set("n", "<leader>qx", function() require("db-pilot.export").prompt_export(layout_state) end, opts)
+  vim.keymap.set("n", "?", function() require("db-pilot.ui.help").show() end, opts)
 
   M._set_lines(buf, { " Results will appear here. Press <CR> in editor to run query." })
 end
@@ -42,15 +42,15 @@ function M.show_error(layout_state, err)
   table.insert(lines, "")
   table.insert(lines, " <leader>qf to fix with Claude")
   M._set_lines(layout_state.results_buf, lines)
-  local hl = require("nvim-claude-query.highlight")
+  local hl = require("db-pilot.highlight")
   local ns = hl.get_ns()
   local buf = layout_state.results_buf
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  hl.apply(buf, ns, "NvimClaudeQueryError", 0, 0, -1)
+  hl.apply(buf, ns, "DbPilotError", 0, 0, -1)
   for i = 1, #lines - 2 do
-    hl.apply(buf, ns, "NvimClaudeQueryError", i, 0, -1)
+    hl.apply(buf, ns, "DbPilotError", i, 0, -1)
   end
-  hl.apply(buf, ns, "NvimClaudeQueryInfo", #lines - 1, 0, -1)
+  hl.apply(buf, ns, "DbPilotInfo", #lines - 1, 0, -1)
   vim.api.nvim_set_current_win(layout_state.results_win)
 end
 
@@ -64,14 +64,14 @@ function M.show_readonly_error(layout_state, conn_name)
     string.format(" 接続: %s", conn_name or ""),
   }
   M._set_lines(layout_state.results_buf, lines)
-  local hl = require("nvim-claude-query.highlight")
+  local hl = require("db-pilot.highlight")
   local ns = hl.get_ns()
   local buf = layout_state.results_buf
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-  hl.apply(buf, ns, "NvimClaudeQueryError", 0, 0, -1)
-  hl.apply(buf, ns, "NvimClaudeQueryError", 2, 0, -1)
-  hl.apply(buf, ns, "NvimClaudeQueryInfo",  3, 0, -1)
-  hl.apply(buf, ns, "NvimClaudeQueryInfo",  5, 0, -1)
+  hl.apply(buf, ns, "DbPilotError", 0, 0, -1)
+  hl.apply(buf, ns, "DbPilotError", 2, 0, -1)
+  hl.apply(buf, ns, "DbPilotInfo",  3, 0, -1)
+  hl.apply(buf, ns, "DbPilotInfo",  5, 0, -1)
   vim.api.nvim_set_current_win(layout_state.results_win)
 end
 
@@ -157,17 +157,17 @@ function M.show_results(layout_state, result, elapsed_ms)
   M._set_lines(layout_state.results_buf, lines)
 
   -- Apply header highlight
-  local hl = require("nvim-claude-query.highlight")
+  local hl = require("db-pilot.highlight")
   local ns = hl.get_ns()
   local buf = layout_state.results_buf
   vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
   -- line 0 = header (1-indexed in display, 0-indexed in API)
-  hl.apply(buf, ns, "NvimClaudeQueryResultHdr", 0, 0, -1)
+  hl.apply(buf, ns, "DbPilotResultHdr", 0, 0, -1)
   -- line 1 = separator
-  hl.apply(buf, ns, "NvimClaudeQuerySeparator", 1, 0, -1)
+  hl.apply(buf, ns, "DbPilotSeparator", 1, 0, -1)
   -- footer lines
   local footer_line = #lines - 1
-  hl.apply(buf, ns, "NvimClaudeQueryInfo", footer_line, 0, -1)
+  hl.apply(buf, ns, "DbPilotInfo", footer_line, 0, -1)
 end
 
 return M

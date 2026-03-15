@@ -14,7 +14,7 @@ local state = {
 
 -- セッションファイルのパスを生成（PID ごとに一意）
 local function make_session_file()
-  local dir = vim.fn.stdpath("data") .. "/nvim-claude-query"
+  local dir = vim.fn.stdpath("data") .. "/db-pilot"
   vim.fn.mkdir(dir, "p")
   return dir .. "/session_" .. vim.fn.getpid() .. ".sql"
 end
@@ -34,7 +34,7 @@ function M.open(config)
   if vim.fn.filereadable(state.session_file) == 0 then
     local f = io.open(state.session_file, "w")
     if f then
-      f:write("-- nvim-claude-query  [<Space><CR>] Run  [<leader>qh] History  [<leader>qg] AI Generate\n\nSELECT 1;\n")
+      f:write("-- db-pilot  [<Space><CR>] Run  [<leader>qh] History  [<leader>qg] AI Generate\n\nSELECT 1;\n")
       f:close()
     end
   end
@@ -55,9 +55,9 @@ function M.open(config)
   vim.api.nvim_win_set_height(state.results_win, results_height)
 
   -- Set up each panel
-  require("nvim-claude-query.ui.schema_browser").setup(state, config)
-  require("nvim-claude-query.ui.query_editor").setup(state, config)
-  require("nvim-claude-query.ui.results").setup(state, config)
+  require("db-pilot.ui.schema_browser").setup(state, config)
+  require("db-pilot.ui.query_editor").setup(state, config)
+  require("db-pilot.ui.results").setup(state, config)
 
   -- Focus editor
   vim.api.nvim_set_current_win(state.editor_win)
@@ -65,14 +65,14 @@ function M.open(config)
   -- 起動時接続選択フロー（auto_connect = false のとき、デフォルト）
   if config.auto_connect ~= true then
     vim.schedule(function()
-      require("nvim-claude-query.ui.schema_browser").prompt_connection(config)
+      require("db-pilot.ui.schema_browser").prompt_connection(config)
     end)
   end
 end
 
 function M.close()
   -- SSH トンネルを全て停止
-  pcall(function() require("nvim-claude-query.ssh").stop_all() end)
+  pcall(function() require("db-pilot.ssh").stop_all() end)
 
   -- セッションファイルを削除
   if state.session_file then

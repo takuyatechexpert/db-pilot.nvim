@@ -1,4 +1,4 @@
-# nvim-claude-query
+# db-pilot
 
 lazygit インスパイアの Full-screen TUI SQL クエリツール for Neovim。
 PostgreSQL をメインターゲットとし、[claudecode.nvim](https://github.com/coder/claudecode.nvim) による AI クエリアシスタント機能を統合します。
@@ -7,7 +7,7 @@ PostgreSQL をメインターゲットとし、[claudecode.nvim](https://github.
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ nvim-claude-query  [DB: mydb@localhost]           [?]Help [q]Quit │
+│ db-pilot  [DB: mydb@localhost]           [?]Help [q]Quit │
 ├──────────────────┬───────────────────────────────────────────────┤
 │ Schema Browser   │ Query Editor                     [r]Run [c]AI │
 │ [Tab: switch]    │                                               │
@@ -53,13 +53,13 @@ PostgreSQL をメインターゲットとし、[claudecode.nvim](https://github.
 
 ```lua
 {
-  dir = "~/dotfiles/packages/neovim/nvim-claude-query",
+  dir = "~/dotfiles/packages/neovim/db-pilot",
   dependencies = { "coder/claudecode.nvim" },
   config = function()
-    require("nvim-claude-query").setup({
+    require("db-pilot").setup({
       default_connection = "local ddp",
     })
-    vim.keymap.set("n", "<leader>qs", "<cmd>ClaudeQuery<CR>", { desc = "Open nvim-claude-query" })
+    vim.keymap.set("n", "<leader>qs", "<cmd>DbPilot<CR>", { desc = "Open db-pilot" })
   end,
 }
 ```
@@ -67,7 +67,7 @@ PostgreSQL をメインターゲットとし、[claudecode.nvim](https://github.
 ## setup() オプション
 
 ```lua
-require("nvim-claude-query").setup({
+require("db-pilot").setup({
   -- 起動時のデフォルトハイライト用（auto_connect = false 時は自動接続しない）
   default_connection = "local ddp",
 
@@ -92,12 +92,12 @@ require("nvim-claude-query").setup({
 
 ## 接続設定
 
-接続情報はすべて `~/.config/nvim-claude-query/connections.yml` で管理します。
+接続情報はすべて `~/.config/db-pilot/connections.yml` で管理します。
 `plugins.lua` に接続情報を書く必要はありません。
 
 **ファイルのパーミッション（推奨）:**
 ```bash
-chmod 600 ~/.config/nvim-claude-query/connections.yml
+chmod 600 ~/.config/db-pilot/connections.yml
 ```
 
 ### ローカル接続
@@ -174,7 +174,7 @@ readonly 接続は接続名の横に `[RO]` を表示します。
 
 | キー | 動作 |
 |---|---|
-| `<leader>qs` | nvim-claude-query を開く |
+| `<leader>qs` | db-pilot を開く |
 
 ### プラグイン内（共通）
 
@@ -248,7 +248,7 @@ Claude が session.sql を直接編集
 
 実行成功したクエリを自動保存します。
 
-- **保存先:** `~/.local/share/nvim/nvim-claude-query/history.ndjson`
+- **保存先:** `~/.local/share/nvim/db-pilot/history.ndjson`
 - **呼び出し:** `<leader>qh` で fzf-lua ピッカーを表示 → 選択でエディタに挿入
 
 ## 結果エクスポート
@@ -265,9 +265,9 @@ Claude が session.sql を直接編集
 ## ディレクトリ構成
 
 ```
-nvim-claude-query/
+db-pilot/
 ├── lua/
-│   └── nvim-claude-query/
+│   └── db-pilot/
 │       ├── init.lua            ← setup() エントリポイント
 │       ├── connections.lua     ← connections.yml ローダー
 │       ├── highlight.lua       ← ハイライトグループ定義
@@ -286,5 +286,5 @@ nvim-claude-query/
 │       └── claude/
 │           └── init.lua        ← claudecode.nvim 連携
 └── plugin/
-    └── nvim-claude-query.lua   ← 自動ロード
+    └── db-pilot.lua   ← 自動ロード
 ```

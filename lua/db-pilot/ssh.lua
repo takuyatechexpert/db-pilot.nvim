@@ -48,13 +48,13 @@ function M.start(conn, callback)
     log_target = conn.ssh_host
   end
 
-  vim.notify(string.format("[nvim-claude-query] SSH トンネル起動中: %s → localhost:%d", log_target, conn.local_port), vim.log.levels.INFO)
+  vim.notify(string.format("[db-pilot] SSH トンネル起動中: %s → localhost:%d", log_target, conn.local_port), vim.log.levels.INFO)
 
   local job_id = vim.fn.jobstart(cmd, {
     on_exit = function(_, code)
       active_tunnels[conn.name] = nil
       if code ~= 0 then
-        vim.notify(string.format("[nvim-claude-query] SSH トンネル切断: %s (code: %d)", conn.name, code), vim.log.levels.WARN)
+        vim.notify(string.format("[db-pilot] SSH トンネル切断: %s (code: %d)", conn.name, code), vim.log.levels.WARN)
       end
     end,
   })
@@ -72,7 +72,7 @@ function M.start(conn, callback)
     attempts = attempts + 1
     local ok = vim.fn.system(string.format("nc -z 127.0.0.1 %d 2>/dev/null; echo $?", conn.local_port))
     if vim.trim(ok) == "0" then
-      vim.notify(string.format("[nvim-claude-query] SSH トンネル接続完了: localhost:%d", conn.local_port), vim.log.levels.INFO)
+      vim.notify(string.format("[db-pilot] SSH トンネル接続完了: localhost:%d", conn.local_port), vim.log.levels.INFO)
       callback(nil)
     elseif attempts < 10 then
       vim.defer_fn(check_port, 500)
@@ -91,7 +91,7 @@ function M.stop(name)
   if job_id then
     vim.fn.jobstop(job_id)
     active_tunnels[name] = nil
-    vim.notify("[nvim-claude-query] SSH トンネル停止: " .. name, vim.log.levels.INFO)
+    vim.notify("[db-pilot] SSH トンネル停止: " .. name, vim.log.levels.INFO)
   end
 end
 
