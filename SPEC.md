@@ -284,7 +284,7 @@ claude CLI
 ## ディレクトリ構成
 
 ```
-packages/neovim/db-pilot/
+db-pilot.nvim/
 ├── SPEC.md                         ← 本仕様書
 ├── lua/
 │   └── db-pilot/
