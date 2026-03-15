@@ -1,0 +1,10 @@
+# Session files (created at runtime)
+*.sql
+!lua/**/*.sql
+
+# OS
+.DS_Store
+
+# Editor
+*.swp
+*.swo
