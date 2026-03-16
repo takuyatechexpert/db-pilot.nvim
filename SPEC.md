@@ -125,11 +125,11 @@ Claude Code パネル（`<leader>ac` でトグル、右側スプリット）:
 #### ローカル接続
 
 ```yaml
-- name: local ddp
+- name: local myapp
   type: direct
   host: 127.0.0.1
   port: 5432
-  database: ddp
+  database: myapp_dev
   user: myuser
   password: mypassword
 ```
@@ -202,7 +202,7 @@ Claude Code パネル（`<leader>ac` でトグル、右側スプリット）:
 
 ```lua
 require("db-pilot").setup({
-  default_connection = "local ddp",   -- 起動時のデフォルト接続名
+  default_connection = "local myapp",   -- 起動時のデフォルト接続名
 })
 ```
 
@@ -437,7 +437,7 @@ Claude が session.sql を直接編集
 ### connections.yml 設定例
 
 ```yaml
-- name: local ddp
+- name: local myapp
   label: local
   type: direct
   host: 127.0.0.1
@@ -471,7 +471,7 @@ Claude が session.sql を直接編集
 **接続切り替えピッカー:**
 ```
 ● staging   [STG] [SSM] [RO]  127.0.0.1:staging_db
-  local ddp  [LOCAL] [direct]  127.0.0.1:dev_db
+  local myapp  [LOCAL] [direct]  127.0.0.1:myapp_dev
   production [PRD] [SSM] [RO]  127.0.0.1:prod_db
 ```
 
@@ -493,7 +493,7 @@ readonly 接続では SELECT / SHOW / EXPLAIN / DESCRIBE のみ実行を許可�
   host: prod-db.internal
   ...
 
-- name: local ddp
+- name: local myapp
   # readonly 未指定 = false（デフォルト）
   type: direct
   host: 127.0.0.1
@@ -557,7 +557,7 @@ default_limit = 100  -- setup() で上書き可能
 
 ```lua
 require("db-pilot").setup({
-  default_connection = "local ddp",
+  default_connection = "local myapp",
   default_limit = 100,  -- 0 で無効化
 })
 ```
@@ -599,7 +599,7 @@ connections.yml に1件以上 → fzf-lua / vim.ui.select で接続先を選択�
 
 ```lua
 require("db-pilot").setup({
-  default_connection = "local ddp",  -- 選択フローのデフォルトハイライト用（自動接続はしない）
+  default_connection = "local myapp",  -- 選択フローのデフォルトハイライト用（自動接続はしない）
   auto_connect = false,              -- デフォルト false = 起動時に毎回接続選択フローを表示
                                      -- true にすると default_connection に自動接続
 })

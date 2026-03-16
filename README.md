@@ -58,7 +58,7 @@ PostgreSQL をメインターゲットとし、[claudecode.nvim](https://github.
   cmd = { "DbPilot" },
   config = function()
     require("db-pilot").setup({
-      default_connection = "local ddp",
+      default_connection = "local myapp",
     })
   end,
   keys = {
@@ -92,7 +92,7 @@ db-pilot
   cmd = { "DbPilot" },
   config = function()
     require("db-pilot").setup({
-      default_connection = "local ddp",
+      default_connection = "local myapp",
     })
   end,
   keys = {
@@ -106,7 +106,7 @@ db-pilot
 ```lua
 require("db-pilot").setup({
   -- 起動時のデフォルトハイライト用（auto_connect = false 時は自動接続しない）
-  default_connection = "local ddp",
+  default_connection = "local myapp",
 
   -- false（デフォルト）: 起動時に毎回接続選択フローを表示
   -- true: default_connection に自動接続
@@ -140,12 +140,12 @@ chmod 600 ~/.config/db-pilot/connections.yml
 ### ローカル接続
 
 ```yaml
-- name: local ddp
+- name: local myapp
   label: local        # local / dev / stg / prd
   type: direct
   host: 127.0.0.1
   port: 5432
-  database: ddp
+  database: myapp_dev
   user: myuser
   password: mypassword
 ```
