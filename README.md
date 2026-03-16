@@ -53,14 +53,51 @@ PostgreSQL をメインターゲットとし、[claudecode.nvim](https://github.
 
 ```lua
 {
-  dir = "~/dotfiles/packages/neovim/db-pilot",
+  "your-github-user/db-pilot.nvim",
   dependencies = { "coder/claudecode.nvim" },
+  cmd = { "DbPilot" },
   config = function()
     require("db-pilot").setup({
       default_connection = "local ddp",
     })
-    vim.keymap.set("n", "<leader>qs", "<cmd>DbPilot<CR>", { desc = "Open db-pilot" })
   end,
+  keys = {
+    { "<leader>qs", "<cmd>DbPilot<CR>", desc = "Open db-pilot" },
+  },
+}
+```
+
+### CLI から直接起動（オプション）
+
+プラグインのインストール先ディレクトリ内の `bin/db-pilot` を PATH に追加すると、ターミナルから一発で起動できます。
+
+```bash
+# .zshrc に追加（パスはインストール先に合わせてください）
+export PATH="$PATH:$HOME/.local/share/nvim/lazy/db-pilot.nvim/bin"
+```
+
+```bash
+# ターミナルから直接起動
+db-pilot
+```
+
+> **Note:** lazy.nvim の設定に `cmd = { "DbPilot" }` が必要です（上記のインストール例を参照）。
+
+### lazy.nvim（cmd 付き）
+
+```lua
+{
+  "your-github-user/db-pilot.nvim",
+  dependencies = { "coder/claudecode.nvim" },
+  cmd = { "DbPilot" },
+  config = function()
+    require("db-pilot").setup({
+      default_connection = "local ddp",
+    })
+  end,
+  keys = {
+    { "<leader>qs", "<cmd>DbPilot<CR>", desc = "Open db-pilot" },
+  },
 }
 ```
 
@@ -265,7 +302,9 @@ Claude が session.sql を直接編集
 ## ディレクトリ構成
 
 ```
-db-pilot/
+db-pilot.nvim/
+├── bin/
+│   └── db-pilot              ← CLI ラッパー（nvim . -c "DbPilot"）
 ├── lua/
 │   └── db-pilot/
 │       ├── init.lua            ← setup() エントリポイント

@@ -34,7 +34,7 @@ function M.open(config)
   if vim.fn.filereadable(state.session_file) == 0 then
     local f = io.open(state.session_file, "w")
     if f then
-      f:write("-- db-pilot  [<Space><CR>] Run  [<leader>qh] History  [<leader>qg] AI Generate\n\nSELECT 1;\n")
+      f:write("-- db-pilot  [<Space><CR>] Run  [<leader>qh] History  [<leader>qc] Claude  [?] Help\n\nSELECT 1;\n")
       f:close()
     end
   end
